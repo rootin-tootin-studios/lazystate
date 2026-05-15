@@ -1,4 +1,91 @@
 
+<table>
+<tr>
+<td> <b>Locomotion Machine</b> </td> <td> <b>Walking State</b> </td>
+</tr>
+<tr>
+<td>
+  
+```gdscript
+class_name LocomotionMachine extends LazyStateMachine
+## Action name defined in Input Map for moving forward
+@export var forward_input: StringName
+## Action name defined in Input Map for moving backward
+@export var backward_input: StringName
+## Action name defined in Input Map for moving left
+@export var left_input: StringName
+## Action name defined in Input Map for moving right
+@export var right_input: StringName
+## Action name defined in Input Map for moving right
+@export var sprint_input: StringName
+
+var input_direction: Vector2:
+	get: return Input.get_vector(
+		forward_input,
+		backward_input,
+		left_input,
+		right_input
+	)
+
+func _get_state_context() -> Dictionary:
+	var context := super()
+	context.merge({
+		"input": {
+			"forward": forward_input,
+			"backward": backward_input,
+			"left": left_input,
+			"right": right_input,
+			"sprint": sprint_input,
+		}
+	})
+
+	return context
+```
+
+</td>
+<td>
+    
+```gdscript
+extends LazyState
+@export var speed := 50.0
+
+var _input_direction := Vector2.ZERO
+
+@onready var machine: LocomotionMachine = context.machine
+@onready var player: Player = context.actor
+
+func _enter(msg: Variant, _leaf: bool) -> void:
+	player.animated_sprite.play(&"walk")
+	if msg is Vector2:
+		_input_direction = msg
+
+func _process(_delta: float) -> void:
+	_input_direction = machine.input_direction
+
+func _physics_process(_delta: float) -> void:
+	if _input_direction.is_zero_approx():
+		dispatch("idle")
+		return
+
+	player.velocity = Vector2
+
+
+
+
+
+
+
+
+
+
+
+
+```
+
+</td>
+</tr>
+</table>
+
 # Why?
 To be frank, this is a madman's take on state machines.
 Not only does it void the idea that a machine only exists in one specific state at a time, but also the idea that transitions to other states are strictly based on predefined inputs or events.
